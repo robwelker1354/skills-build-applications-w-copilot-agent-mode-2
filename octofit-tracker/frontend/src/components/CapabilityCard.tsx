@@ -1,21 +1,18 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props<T> = {
   title: string;
   description: string;
-  path: string;
+  load: () => Promise<T[]>;
   emptyText: string;
-  dataKey: string;
   renderItem: (item: T) => ReactNode;
 };
 
 export function CapabilityCard<T>({
   title,
   description,
-  path,
+  load,
   emptyText,
-  dataKey,
   renderItem,
 }: Props<T>) {
   const [items, setItems] = useState<T[] | null>(null);
@@ -25,15 +22,15 @@ export function CapabilityCard<T>({
     let active = true;
     setItems(null);
     setError('');
-    getJson<Record<string, T[]>>(path)
+    load()
       .then((data) => {
-        if (active) setItems(data[dataKey] ?? []);
+        if (active) setItems(data);
       })
       .catch((reason: unknown) => {
         if (active) setError(reason instanceof Error ? reason.message : 'Unable to load data');
       });
     return () => { active = false; };
-  }, [path, dataKey]);
+  }, [load]);
 
   return (
     <section className="card h-100">
